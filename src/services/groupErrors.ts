@@ -4,6 +4,7 @@ const messages: Record<string, string> = {
   GRP03: "El estado del grupo no permite esta operación. Actualiza la información.",
   GRP04: "El grupo ya no existe. Actualiza la información.",
   GRP05: "Los datos del grupo no son válidos.",
+  GRP07: "Los horarios del grupo cambiaron mientras confirmabas. Vuelve a revisarlos antes de eliminar.",
   GRP06: "No se pudo realizar la operación con el aislamiento requerido.",
   "23505": "Ya existe un grupo con el mismo año de admisión, letra y licenciatura.",
   "23503": "La operación está bloqueada por registros relacionados o una referencia inválida.",

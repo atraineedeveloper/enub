@@ -4,6 +4,7 @@ import Modal from "../../ui/Modal";
 import { HiPencil, HiArchiveBox, HiArrowUturnLeft, HiTrash } from "react-icons/hi2";
 import type { Group } from "./useGroups";
 import GroupActionForm from "./GroupActionForm";
+import GroupDeleteForm from "./GroupDeleteForm";
 import { useProfile } from "../authentication/useProfile";
 
 export default function GroupRow({ group }: { group: Group }) {
@@ -30,7 +31,7 @@ export default function GroupRow({ group }: { group: Group }) {
           <Modal.Window name={`edit-group-${id}`} title="Editar grupo"><GroupActionForm group={group} action="edit" /></Modal.Window>
           <Modal.Window name={`archive-group-${id}`} title="Archivar grupo"><GroupActionForm group={group} action="archive" /></Modal.Window>
           <Modal.Window name={`restore-group-${id}`} title="Reactivar grupo"><GroupActionForm group={group} action="restore" /></Modal.Window>
-          <Modal.Window name={`delete-group-${id}`} title="Eliminar grupo"><GroupActionForm group={group} action="delete" /></Modal.Window>
+          <Modal.Window name={`delete-group-${id}`} title="Eliminar grupo"><GroupDeleteForm group={group} /></Modal.Window>
         </Modal>
       ) : <span />}
     </Table.Row>
