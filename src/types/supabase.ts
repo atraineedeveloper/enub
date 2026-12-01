@@ -726,6 +726,10 @@ export type Database = {
         Args: { p_id: number; p_version: number; p_reason: string }
         Returns: Database["public"]["Tables"]["groups"]["Row"]
       }
+      force_delete_group: {
+        Args: { p_id: number; p_version: number; p_reason: string; p_expected_schedules: number }
+        Returns: Database["public"]["Tables"]["groups"]["Row"]
+      }
       get_group_audit: {
         Args: { p_id?: number | null; p_before?: number | null; p_limit?: number }
         Returns: { id: number; group_id: number; actor_id: string; action: string; occurred_at: string; before_state: Json | null; after_state: Json | null; reason: string | null }[]

@@ -38,6 +38,27 @@ export const archiveGroup = (target: GroupVersion, reason: string) => changeGrou
 export const restoreGroup = (target: GroupVersion, reason: string) => changeGroupState("restore_group", target, reason);
 export const deleteGroup = (target: GroupVersion, reason: string) => changeGroupState("delete_group", target, reason);
 
+export async function getGroupSchedules(groupId: number) {
+  const { data, error } = await supabase
+    .from("schedule_assignments")
+    .select("id, weekday, start_time, end_time, subjects(id, name), workers(id, name), semesters(id, school_year, semester)")
+    .eq("group_id", groupId)
+    .order("semester_id", { ascending: false })
+    .order("id");
+  if (error) throw new Error("No se pudieron cargar los horarios del grupo.");
+  return data;
+}
+
+export async function forceDeleteGroup(target: GroupVersion, reason: string, expectedSchedules: number) {
+  const { id, version } = validateGroupVersion(target);
+  if (!Number.isSafeInteger(expectedSchedules) || expectedSchedules < 0) throw new Error("Número de horarios no válido.");
+  const { data, error } = await supabase.rpc("force_delete_group", {
+    p_id: id, p_version: version, p_reason: validateGroupReason(reason), p_expected_schedules: expectedSchedules,
+  });
+  if (error) throw groupMutationError(error);
+  return data;
+}
+
 export async function getGroupAudit(id?: number, before?: number, limit = 50) {
   const { data, error } = await supabase.rpc("get_group_audit", {
     p_id: id ?? null, p_before: before ?? null, p_limit: limit,
