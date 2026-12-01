@@ -5,4 +5,4 @@
 - [x] Add `getGroupSchedules`, `forceDeleteGroup`, GRP07 message and generated RPC type.
 - [x] Add two-step `GroupDeleteForm` and wire it into `GroupRow`.
 - [x] Verify: typecheck, lint, frontend tests, build, `supabase test db --local`, `supabase db lint --local`.
-- [ ] Apply migration to production (requires explicit human approval).
+- [x] Apply migration to production (approved 2026-12-01; applied via Management API in one transaction with its schema_migrations row; PostgREST schema reloaded).
