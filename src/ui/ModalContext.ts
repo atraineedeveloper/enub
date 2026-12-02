@@ -13,3 +13,12 @@ export interface ModalContextValue {
 export const ModalContext = createContext<ModalContextValue | undefined>(
   undefined
 );
+
+// Lets content inside a Modal.Window veto closing (X, Escape, outside
+// click), e.g. to confirm discarding unsaved changes. The guard returns
+// true to allow the close. Windows without a registered guard close as
+// before.
+export type ModalCloseGuard = (() => boolean) | null;
+export const ModalCloseGuardContext = createContext<
+  ((guard: ModalCloseGuard) => void) | null
+>(null);
