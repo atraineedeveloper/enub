@@ -8,6 +8,8 @@ const GlobalStyles = createGlobalStyle`
   --color-brand-200: #e798af;
   --color-brand-500: #d03564;
   --color-brand-600: #9d2449;
+  /* Brand-coloured text on soft brand backgrounds; lighter in dark mode for contrast */
+  --color-accent-text: #9d2449;
   --color-brand-700: #821e3c;
   --color-brand-800: #6f1a33;
   --color-brand-900: #591529;
@@ -68,6 +70,7 @@ const GlobalStyles = createGlobalStyle`
 }
 
 &.dark-mode {
+  --color-accent-text: #ee8fab;
   --color-grey-0: #18212f;
   --color-grey-50: #111827;
   --color-grey-100: #1f2937;
@@ -131,6 +134,18 @@ html {
   @media (max-width: 900px) {
     font-size: 58%;
   }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 body {

@@ -12,8 +12,10 @@ const Wrapper = styled.div`
   position: relative;
 `;
 
-const Trigger = styled.button`
+const Trigger = styled.button<{ $block?: boolean }>`
   display: flex;
+  width: ${(p) => (p.$block ? "100%" : "auto")};
+  text-align: left;
   align-items: center;
   gap: 0.8rem;
   min-height: 4.4rem;
@@ -30,8 +32,9 @@ const Trigger = styled.button`
   }
 `;
 
-const NameRoleGroup = styled.span`
-  display: flex;
+const NameRoleGroup = styled.span<{ $hidden?: boolean; $inSidebar?: boolean }>`
+  display: ${(p) => (p.$hidden ? "none" : "flex")};
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
@@ -42,7 +45,7 @@ const NameRoleGroup = styled.span`
   line-height: 1.3;
 
   @media (max-width: 900px) {
-    display: none;
+    display: ${(p) => (p.$inSidebar && !p.$hidden ? "flex" : "none")};
   }
 `;
 
@@ -61,18 +64,19 @@ const RoleLabel = styled.span`
   color: var(--color-grey-500);
 `;
 
-const Chevron = styled(HiChevronDown)`
+const Chevron = styled(HiChevronDown)<{ $hidden?: boolean; $up?: boolean; $inSidebar?: boolean }>`
   flex-shrink: 0;
+  display: ${(p) => (p.$hidden ? "none" : "block")};
+  transform: ${(p) => (p.$up ? "rotate(180deg)" : "none")};
 
   @media (max-width: 900px) {
-    display: none;
+    display: ${(p) => (p.$inSidebar && !p.$hidden ? "block" : "none")};
   }
 `;
 
-const Popover = styled.div`
+const Popover = styled.div<{ $above?: boolean }>`
   position: absolute;
-  top: calc(100% + 0.8rem);
-  right: 0;
+  ${(p) => (p.$above ? "bottom: calc(100% + 0.8rem); left: 0;" : "top: calc(100% + 0.8rem); right: 0;")}
   min-width: 22rem;
   max-width: calc(100vw - 3.2rem);
   background-color: var(--color-grey-0);
@@ -131,9 +135,14 @@ const POPOVER_ID = "account-popover";
 
 interface AccountPopoverProps {
   identity: IdentityReady;
+  // "above" opens upward from the sidebar footer; "below" is the header default.
+  placement?: "below" | "above";
+  // Shows only the avatar (collapsed sidebar).
+  compact?: boolean;
 }
 
-function AccountPopover({ identity }: AccountPopoverProps) {
+function AccountPopover({ identity, placement = "below", compact = false }: AccountPopoverProps) {
+  const above = placement === "above";
   const [isOpen, setIsOpen] = useState(false);
   const { pathname } = useLocation();
   const { logout, isLoading: isLoggingOut } = useLogout();
@@ -170,21 +179,23 @@ function AccountPopover({ identity }: AccountPopoverProps) {
       <Trigger
         ref={triggerRef}
         type="button"
+        $block={above && !compact}
+        title={compact ? identity.displayName : undefined}
         aria-expanded={isOpen}
         aria-controls={POPOVER_ID}
         aria-label={`Abrir opciones de cuenta de ${identity.displayName}`}
         onClick={() => setIsOpen((open) => !open)}
       >
         <Avatar src={identity.avatarUrl} name={identity.displayName} decorative />
-        <NameRoleGroup>
+        <NameRoleGroup $hidden={compact} $inSidebar={above}>
           <Name title={identity.displayName}>{identity.displayName}</Name>
           <RoleLabel>{identity.roleLabel}</RoleLabel>
         </NameRoleGroup>
-        <Chevron aria-hidden="true" />
+        <Chevron aria-hidden="true" $hidden={compact} $up={above} $inSidebar={above} />
       </Trigger>
 
       {isOpen && (
-        <Popover id={POPOVER_ID} role="region" aria-label="Cuenta">
+        <Popover id={POPOVER_ID} role="region" aria-label="Cuenta" $above={above}>
           <PopoverHeading>
             <PopoverName>{identity.displayName}</PopoverName>
             <PopoverRole>{identity.roleLabel}</PopoverRole>

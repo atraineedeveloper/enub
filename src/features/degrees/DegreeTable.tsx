@@ -1,63 +1,54 @@
 import { useState, type ChangeEvent } from "react";
 import DegreeRow from "./DegreeRow";
-import Spinner from "../../ui/Spinner";
 import { useDegrees } from "./useDegrees";
-import Table from "../../ui/Table";
+import Table, { TableEmpty } from "../../ui/Table";
 import ErrorMessage from "../../ui/ErrorMessage";
 import { usePagination } from "../../hooks/usePagination";
 import Pagination from "../../ui/Pagination";
-import Row from "../../ui/Row";
 import SearchBar from "../../ui/SearchBar";
+import PageHeader from "../../ui/PageHeader";
 
 function DegreeTable() {
   const { isLoading, degrees, error } = useDegrees();
   const [searchTerm, setSearchTerm] = useState("");
+  const term = searchTerm.toLowerCase();
   const filtered = (degrees ?? []).filter(
-    (degree) =>
-      degree.name!.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      degree.code!.toLowerCase().includes(searchTerm.toLowerCase())
+    (degree) => (degree.name ?? "").toLowerCase().includes(term) || (degree.code ?? "").toLowerCase().includes(term)
   );
-  const { currentPage, totalPages, totalCount, paginatedData, setCurrentPage } =
-    usePagination(filtered);
+  const { currentPage, totalPages, totalCount, paginatedData, setCurrentPage } = usePagination(filtered);
 
   function handleSearch(e: ChangeEvent<HTMLInputElement>) {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
   }
 
-  if (isLoading) return <Spinner />;
-  if (error) return <ErrorMessage message={error.message} />;
-
   return (
-    <Row>
-      <Row type="horizontal">
-        <SearchBar
-          value={searchTerm}
-          onChange={handleSearch}
-          placeholder="Buscar licenciatura..."
-        />
-      </Row>
-      <Table columns="1fr 3fr 0.5fr">
-        <Table.Header>
-          <div>Código</div>
-          <div>Nombre</div>
-          <div></div>
-        </Table.Header>
-
-        <Table.Body
-          data={paginatedData}
-          render={(degree) => <DegreeRow degree={degree} key={degree.id} />}
-        />
-        <Table.Footer>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalCount={totalCount}
-            onPageChange={setCurrentPage}
+    <>
+      <PageHeader title="Licenciaturas" count={isLoading ? undefined : degrees?.length} description="Carreras que ofrece la escuela y su clave." />
+      {error ? (
+        <ErrorMessage message={error.message} />
+      ) : (
+        <Table columns="12rem minmax(0, 1fr) 5rem" label="Licenciaturas">
+          <Table.Toolbar>
+            <SearchBar value={searchTerm} onChange={handleSearch} placeholder="Buscar por nombre o clave" label="Buscar licenciatura" />
+          </Table.Toolbar>
+          <Table.Header>
+            <div>Clave</div>
+            <div>Nombre</div>
+            <div><span className="sr-only">Acciones</span></div>
+          </Table.Header>
+          <Table.Body
+            isLoading={isLoading}
+            data={paginatedData}
+            render={(degree) => <DegreeRow degree={degree} key={degree.id} />}
+            empty={<TableEmpty title={searchTerm ? "Sin coincidencias" : "Aún no hay licenciaturas"} message={searchTerm ? "Prueba con otro nombre o clave." : ""} />}
           />
-        </Table.Footer>
-      </Table>
-    </Row>
+          <Table.Footer>
+            <Pagination currentPage={currentPage} totalPages={totalPages} totalCount={totalCount} onPageChange={setCurrentPage} />
+          </Table.Footer>
+        </Table>
+      )}
+    </>
   );
 }
 
