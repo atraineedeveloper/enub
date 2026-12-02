@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { fireClick, fireKeyDown, renderDom } from "../testUtils/renderDom";
 import Modal from "./Modal";
 import { useModal } from "./useModal";
+import { ModalCloseGuardContext } from "./ModalContext";
 
 // Real-DOM interaction suite for Modal.tsx: every scenario here dispatches
 // genuine events (click, keydown) against a genuine DOM (happy-dom) and
@@ -307,6 +308,46 @@ describe("Modal.Window -- no rompe la API de consumidores existentes", () => {
     // the document level in the capture phase.
     fireClick(document.body);
 
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    unmount();
+  });
+});
+
+describe("Modal.Window -- guard de cierre opcional", () => {
+  function GuardedContent({ allow }: { allow: { value: boolean }; onCloseModal?: () => void }) {
+    const setGuard = useContext(ModalCloseGuardContext);
+    useEffect(() => {
+      setGuard?.(() => allow.value);
+      return () => setGuard?.(null);
+    }, [setGuard, allow]);
+    return <button type="button" data-testid="inside">Inside</button>;
+  }
+
+  function guardedHarness(allow: { value: boolean }) {
+    return renderDom(
+      <Modal>
+        <Modal.Open opens="guarded">
+          <button type="button" data-testid="trigger">Open</button>
+        </Modal.Open>
+        <Modal.Window name="guarded">
+          <GuardedContent allow={allow} />
+        </Modal.Window>
+      </Modal>
+    );
+  }
+
+  test("si el guard devuelve false, X, Escape y click fuera no cierran", () => {
+    const allow = { value: false };
+    const { container, unmount } = guardedHarness(allow);
+    const dialog = openDialog(container)!;
+
+    fireClick(dialog.querySelector<HTMLElement>('[aria-label="Cerrar"]')!);
+    fireKeyDown(document, "Escape");
+    fireClick(document.body);
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+    allow.value = true;
+    fireClick(dialog.querySelector<HTMLElement>('[aria-label="Cerrar"]')!);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     unmount();
   });

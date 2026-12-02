@@ -1,5 +1,6 @@
 import {
   cloneElement,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -11,7 +12,7 @@ import { createPortal } from "react-dom";
 import { HiXMark } from "react-icons/hi2";
 import styled from "styled-components";
 import { useOutsideClick } from "../hooks/useOutsideClick";
-import { ModalContext } from "./ModalContext";
+import { ModalCloseGuardContext, ModalContext, type ModalCloseGuard } from "./ModalContext";
 import { useModal } from "./useModal";
 
 const StyledModal = styled.div<{ $wide?: boolean }>`
@@ -135,12 +136,20 @@ function Window({ children, name, title, wide }: WindowProps) {
   const { openName, close } = useModal();
   const isOpen = name === openName;
   const titleId = `modal-window-title-${name}`;
+  const closeGuardRef = useRef<ModalCloseGuard>(null);
+  const requestClose = useCallback(() => {
+    if (closeGuardRef.current && !closeGuardRef.current()) return;
+    close();
+  }, [close]);
+  const setCloseGuard = useCallback((guard: ModalCloseGuard) => {
+    closeGuardRef.current = guard;
+  }, []);
   // useOutsideClick.js is untyped (out of scope for this change); its `ref`
   // infers as MutableRefObject<undefined> from a bare useRef(). This cast
   // describes its real runtime contract (a DOM ref) without converting it.
   // The same ref doubles as this window's focus-trap/initial-focus
   // container -- one DOM node, one ref, both concerns.
-  const dialogRef = useOutsideClick(close) as unknown as RefObject<HTMLDivElement>;
+  const dialogRef = useOutsideClick(requestClose) as unknown as RefObject<HTMLDivElement>;
   const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
 
   // Initial focus, a focus trap (Tab/Shift+Tab never leave this window),
@@ -169,7 +178,7 @@ function Window({ children, name, title, wide }: WindowProps) {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.stopPropagation();
-        close();
+        requestClose();
         return;
       }
 
@@ -205,7 +214,7 @@ function Window({ children, name, title, wide }: WindowProps) {
         toRestore.focus();
       }
     };
-  }, [isOpen, close, dialogRef]);
+  }, [isOpen, requestClose, dialogRef]);
 
   if (!isOpen) return null;
 
@@ -220,13 +229,15 @@ function Window({ children, name, title, wide }: WindowProps) {
         aria-label={title ? undefined : name}
         tabIndex={-1}
       >
-        <Button type="button" onClick={close} aria-label="Cerrar">
+        <Button type="button" onClick={requestClose} aria-label="Cerrar">
           <HiXMark />
         </Button>
 
         {title && <VisuallyHiddenTitle id={titleId}>{title}</VisuallyHiddenTitle>}
 
-        <div>{cloneElement(children, { onCloseModal: close })}</div>
+        <ModalCloseGuardContext.Provider value={setCloseGuard}>
+          <div>{cloneElement(children, { onCloseModal: close })}</div>
+        </ModalCloseGuardContext.Provider>
       </StyledModal>
     </Overlay>,
     document.body
