@@ -1,4 +1,4 @@
-import Table from "../../ui/Table";
+import ModalTableRow from "../../ui/ModalTableRow";
 import Modal from "../../ui/Modal";
 import Menus from "../../ui/Menus";
 import CreateEditStudyProgramForm from "./CreateEditStudyProgramForm";
@@ -12,9 +12,9 @@ interface StudyProgramRowProps {
 function StudyProgramRow({ program }: StudyProgramRowProps) {
   return (
     <Modal>
-      <Table.Row>
-        <p>{program.year}</p>
+      <ModalTableRow opens="study-program-form" activateLabel={`Editar ${program.name ?? "programa de estudio"}`}>
         <p>{program.name}</p>
+        <p>{program.year}</p>
         <Menus>
           <Menus.Menu>
             <Menus.Toggle id={program.id} />
@@ -25,7 +25,7 @@ function StudyProgramRow({ program }: StudyProgramRowProps) {
             </Menus.List>
           </Menus.Menu>
         </Menus>
-      </Table.Row>
+      </ModalTableRow>
       <Modal.Window name="study-program-form">
         <CreateEditStudyProgramForm programToEdit={program} />
       </Modal.Window>

@@ -63,6 +63,14 @@ const Button = styled.button.withConfig({
   border: none;
   border-radius: var(--border-radius-sm);
   box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  /* GlobalStyles sets line-height: 0 on buttons that contain an icon */
+  line-height: 1.4;
+
+  & svg { flex-shrink: 0; }
 
   ${(props) => sizes[props.size!]}
   ${(props) => variations[props.variation!]}

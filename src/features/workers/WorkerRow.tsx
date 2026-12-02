@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import styled from "styled-components";
-import Table from "../../ui/Table";
+import ModalTableRow from "../../ui/ModalTableRow";
+import StatusPill from "../../ui/StatusPill";
 import Modal from "../../ui/Modal";
 import Menus from "../../ui/Menus";
 import CreateEditWorkerForm from "./CreateEditWorkerForm";
@@ -9,6 +10,7 @@ import UpdateWorkerAccessEmailDialog from "./UpdateWorkerAccessEmailDialog";
 import { getProfilePicturePublicUrl } from "../../services/apiWorkers";
 import {
   HiDocumentText,
+  HiOutlineDocumentText,
   HiEnvelope,
   HiLink,
   HiPaperAirplane,
@@ -23,30 +25,63 @@ import { useUpdateWorkerAccessEmail } from "../authentication/useUpdateWorkerAcc
 import { useLinkedWorkerAccounts } from "./useLinkedWorkerAccounts";
 import type { Worker } from "./useWorkers";
 
+const Person = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-width: 0;
+  .text { display: grid; min-width: 0; }
+  .name { font-weight: 600; color: var(--color-grey-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub { font-size: 1.2rem; color: var(--color-grey-400); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+`;
+
 const Img = styled.img`
   display: block;
-  width: 3rem;
+  width: 3.6rem;
+  height: 3.6rem;
   border-radius: 50%;
-  aspect-ratio: 2 / 2;
   object-fit: cover;
-  object-position: center;
-  transform: scale(1.5) translateX(-7px);
+  flex-shrink: 0;
 `;
 
 const Avatar = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
   border-radius: 50%;
-  background-color: var(--color-brand-100);
-  color: var(--color-brand-700);
+  background-color: color-mix(in oklab, var(--color-brand-600) 12%, var(--color-grey-0));
+  color: var(--color-accent-text);
   font-size: 1.2rem;
   font-weight: 700;
-  transform: scale(1.5) translateX(-7px);
   flex-shrink: 0;
 `;
+
+const Actions = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+`;
+
+const IconAction = styled.button`
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 0.8rem;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--color-grey-500);
+  svg { width: 1.8rem; height: 1.8rem; }
+  &:hover { border-color: var(--color-grey-200); background: var(--color-grey-0); color: var(--color-grey-800); }
+`;
+
+const TYPE_LABELS: Record<string, string> = {
+  Maestro: "Maestro",
+  Administrativo: "Administrativo",
+  Contratacion: "Contratación",
+};
 
 interface WorkerRowProps {
   worker: Worker;
@@ -65,7 +100,7 @@ function WorkerRow({ worker }: WorkerRowProps) {
   } = useUpdateWorkerAccessEmail();
   const { linkedWorkerIds, isLoading: isLoadingLinkedAccounts } =
     useLinkedWorkerAccounts();
-  const { profile_picture, name, type_worker, status, email } = worker;
+  const { profile_picture, name, type_worker, status, email, RFC } = worker;
   const profilePictureUrl = getProfilePicturePublicUrl(profile_picture);
   const isLinked = linkedWorkerIds.has(worker.id);
   const hasEmail = Boolean(email?.trim());
@@ -84,15 +119,21 @@ function WorkerRow({ worker }: WorkerRowProps) {
 
   return (
     <Modal>
-      <Table.Row>
-        {profile_picture ? (
-          <Img src={profilePictureUrl} alt={`Foto de ${name}`} />
-        ) : (
-          <Avatar>{initials}</Avatar>
-        )}
-        <p>{name}</p>
-        <p>{type_worker}</p>
-        <p>{status === 1 ? "Activo" : "Inactivo"}</p>
+      <ModalTableRow opens="worker-form" activateLabel={`Editar a ${name ?? "trabajador"}`}>
+        <Person>
+          {profile_picture ? <Img src={profilePictureUrl} alt="" /> : <Avatar aria-hidden="true">{initials}</Avatar>}
+          <div className="text">
+            <span className="name">{name}</span>
+            {(RFC || email) && <span className="sub">{RFC || email}</span>}
+          </div>
+        </Person>
+        <p>{TYPE_LABELS[type_worker ?? ""] ?? type_worker ?? "—"}</p>
+        <div><StatusPill $tone={status === 1 ? "ok" : "off"}>{status === 1 ? "Activo" : "Inactivo"}</StatusPill></div>
+        <Actions>
+        <IconAction type="button" aria-label={`Documentos de ${name ?? "trabajador"}`} title="Documentos"
+          onClick={() => navigate(`/workers/${worker.id}/documents`)}>
+          <HiOutlineDocumentText aria-hidden="true" />
+        </IconAction>
         <Menus>
           <Menus.Menu>
             <Menus.Toggle ref={toggleRef} id={worker.id} />
@@ -141,7 +182,8 @@ function WorkerRow({ worker }: WorkerRowProps) {
             </Menus.List>
           </Menus.Menu>
         </Menus>
-      </Table.Row>
+        </Actions>
+      </ModalTableRow>
       <Modal.Window name="worker-form" wide title="Editar trabajador">
         <CreateEditWorkerForm workerToEdit={worker} />
       </Modal.Window>

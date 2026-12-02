@@ -21,13 +21,13 @@ function SubjectRow({ subject }: SubjectRowProps) {
 
   return (
     <Table.Row>
-      <p>{semester}</p>
-      <p>{name!.toUpperCase()}</p>
-      <p>{credits}</p>
-      <p>{hours_per_week}</p>
-      <p>{hours_per_semester}</p>
-      <p>{study_programs!.year}</p>
-      <p>{degrees!.code}</p>
+      <p>{name}</p>
+      <p>{semester ?? "—"}</p>
+      <p data-narrow="hide">{credits}</p>
+      <p data-narrow="hide">{hours_per_week}</p>
+      <p data-narrow="hide">{hours_per_semester}</p>
+      <p data-narrow="hide">{study_programs?.year ?? "—"}</p>
+      <p>{degrees?.code ?? "—"}</p>
       <Menus>
         <Menus.Menu>
           <Menus.Toggle id={id} />

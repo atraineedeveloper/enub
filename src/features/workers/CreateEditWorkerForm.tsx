@@ -94,12 +94,15 @@ function CreateEditWorkerForm({ workerToEdit = {}, onCloseModal }: CreateEditWor
           date_of_admissions: [{ type: "", date_of_admission: "" }],
         },
   });
-  const { errors, dirtyFields, isDirty, isSubmitted } = formState;
+  const { errors, dirtyFields, isSubmitted } = formState;
   const { fields: plazaFields, append, remove } = useFieldArray({ control, name: "sustenance_plazas" });
   const { fields: dateFields, append: appendDate, remove: removeDate } = useFieldArray({ control, name: "date_of_admissions" });
 
   const values = watch();
   const dirtyCount = countDirtyFields(dirtyFields);
+  // formState.isDirty also flips for the hidden photo inputs on open, so
+  // "has changes" is based on the fields the user actually changed.
+  const isDirty = dirtyCount > 0;
 
   // Photo -------------------------------------------------------------
   const profilePictureField = register("profile_picture_file", {
@@ -337,7 +340,7 @@ function CreateEditWorkerForm({ workerToEdit = {}, onCloseModal }: CreateEditWor
         <div className="crumbs"><span className="section">Personal / </span><strong>{isEditSession ? "Editar trabajador" : "Nuevo trabajador"}</strong></div>
         <div className="spacer" />
         <SaveState $dirty={isDirty} aria-live="polite">
-          <span className="label">{isDirty ? (dirtyCount === 1 ? "1 cambio sin guardar" : `${dirtyCount || ""} cambios sin guardar`.trim()) : "Sin cambios"}</span>
+          <span className="label">{isDirty ? (dirtyCount === 1 ? "1 cambio sin guardar" : `${dirtyCount} cambios sin guardar`) : "Sin cambios"}</span>
         </SaveState>
       </TopBar>
 

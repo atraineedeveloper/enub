@@ -1,6 +1,6 @@
 import Modal from "../../ui/Modal";
 import Menus from "../../ui/Menus";
-import Table from "../../ui/Table";
+import ModalTableRow from "../../ui/ModalTableRow";
 import CreateEditOtherForm from "./CreateEditOtherForm";
 import { HiPencil } from "react-icons/hi2";
 import type { Utility } from "./useUtilities";
@@ -14,7 +14,7 @@ function OtherRow({ utility }: OtherRowProps) {
 
   return (
     <Modal>
-      <Table.Row>
+      <ModalTableRow opens="other-form" activateLabel={`Editar ${description ?? "dato"}`}>
         <p>{description}</p>
         <p>{value}</p>
         <Menus>
@@ -27,7 +27,7 @@ function OtherRow({ utility }: OtherRowProps) {
             </Menus.List>
           </Menus.Menu>
         </Menus>
-      </Table.Row>
+      </ModalTableRow>
       <Modal.Window name="other-form">
         <CreateEditOtherForm otherToEdit={utility} />
       </Modal.Window>

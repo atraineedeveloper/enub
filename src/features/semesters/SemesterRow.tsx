@@ -1,13 +1,13 @@
 import styled from "styled-components";
 import Button from "../../ui/Button";
 import { Link } from "react-router-dom";
-import { FaCalendar } from "react-icons/fa";
+import { HiOutlineCalendarDays } from "react-icons/hi2";
 import type { Semester } from "./useSemesters";
 
 const Card = styled.div`
   background-color: var(--color-grey-0);
   border: 1px solid var(--color-grey-200);
-  border-radius: var(--border-radius-md);
+  border-radius: 1.4rem;
   padding: 2rem 2.4rem;
   box-shadow: var(--shadow-sm);
   display: flex;
@@ -60,7 +60,7 @@ function SemesterRow({ semester }: SemesterRowProps) {
     <Card>
       <CardHeader>
         <IconBox>
-          <FaCalendar size={18} />
+          <HiOutlineCalendarDays size={20} aria-hidden="true" />
         </IconBox>
         <div>
           <SemesterCode>{semesterRecord}</SemesterCode>
