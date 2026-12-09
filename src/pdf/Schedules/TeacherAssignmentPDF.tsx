@@ -1,4 +1,5 @@
 import { loadMontserratFonts } from "../loadMontserratFonts";
+import { displayedTeacherTotalHours } from "../../helpers/teacherTotalHours";
 import { groupScheduleAssignments } from "../../features/schedules/groupScheduleAssignments";
 import toast from "react-hot-toast";
 import { loadPdfImage } from "../loadPdfImage";
@@ -460,7 +461,7 @@ function TeacherAssignmentPDF({
         2: { cellWidth: 66 },
       },
       body: [
-        ["TOTAL", "", `${totalHours == 40 ? totalHours : totalHours - 2} HRS`],
+        ["TOTAL", "", `${displayedTeacherTotalHours(totalHours)} HRS`],
       ],
       theme: "grid",
       startY: doc.lastAutoTable.finalY,

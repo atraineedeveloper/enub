@@ -1,4 +1,5 @@
 import { useContext, useState, useMemo } from "react";
+import { displayedTeacherTotalHours } from "../../helpers/teacherTotalHours";
 import Select from "../../ui/Select";
 import styled from "styled-components";
 import { calculateSemesterGroupForSemester } from "../../helpers/calculateSemesterGroup";
@@ -232,7 +233,7 @@ function TeacherAssignment({
           <p></p>
           <p></p>
           <p></p>
-          <p>{totalHours == 40 ? totalHours : totalHours - 2} hrs</p>
+          <p>{displayedTeacherTotalHours(totalHours)} hrs</p>
         </TableRow>
       </Table>
       <TeacherAssignmentPDF
