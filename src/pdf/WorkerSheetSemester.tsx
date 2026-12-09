@@ -1,4 +1,5 @@
 import { loadMontserratFonts } from "./loadMontserratFonts";
+import { displayedTeacherTotalHours, TEACHER_HOURS_BASE } from "../helpers/teacherTotalHours";
 import { transformDate, getFileExtension, normalizeMultilineText, buildFunctionPerformedText } from "./workerSheetText";
 import { groupScheduleAssignments } from "../features/schedules/groupScheduleAssignments";
 import toast from "react-hot-toast";
@@ -369,7 +370,7 @@ function WorkerSheetSemester({
         );
 
         let numHours = 0;
-        let totalHours = 2;
+        let totalHours = TEACHER_HOURS_BASE;
 
         const currentSemesterTeacherSchedules = scheduleTeachers.filter(
           (schedule) => schedule.worker_id === worker.id
@@ -463,7 +464,7 @@ function WorkerSheetSemester({
           `${numHours > 0 ? numHours : ""}`,
           functionPerformedText,
           `${numHours > 0 ? numHours : ""}`,
-          `${totalHours > 2 ? totalHours : ""}`,
+          `${totalHours > TEACHER_HOURS_BASE ? displayedTeacherTotalHours(totalHours) : ""}`,
           "",
           "",
           worker.observations,
@@ -532,7 +533,7 @@ function WorkerSheetSemester({
         );
 
         let numHours = 0;
-        let totalHours = 2;
+        let totalHours = TEACHER_HOURS_BASE;
 
         const currentSemesterTeacherSchedules = scheduleTeachers.filter(
           (schedule) => schedule.worker_id === worker.id
@@ -626,7 +627,7 @@ function WorkerSheetSemester({
           `${numHours > 0 ? numHours : ""}`,
           functionPerformedText,
           `${numHours > 0 ? numHours : ""}`,
-          `${totalHours > 2 ? totalHours : ""}`,
+          `${totalHours > TEACHER_HOURS_BASE ? displayedTeacherTotalHours(totalHours) : ""}`,
           "",
           "",
           worker.observations,
@@ -695,7 +696,7 @@ function WorkerSheetSemester({
         );
 
         let numHours = 0;
-        let totalHours = 2;
+        let totalHours = TEACHER_HOURS_BASE;
 
         const currentSemesterTeacherSchedules = scheduleTeachers.filter(
           (schedule) => schedule.worker_id === worker.id
@@ -789,7 +790,7 @@ function WorkerSheetSemester({
           `${numHours > 0 ? numHours : ""}`,
           functionPerformedText,
           `${numHours > 0 ? numHours : ""}`,
-          `${totalHours > 2 ? totalHours : ""}`,
+          `${totalHours > TEACHER_HOURS_BASE ? displayedTeacherTotalHours(totalHours) : ""}`,
           "",
           "",
           worker.observations,
